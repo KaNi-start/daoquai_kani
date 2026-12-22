@@ -1,3 +1,4 @@
+import { handleAdmin } from './admin.js';
 // Đảo Quái: game cày cuốc online. Cần D1 database gắn với tên biến DB.
 const ZONES = [
   { name: "Bãi Cát", need: 1, hp: 30, gold: 8, exp: 6, mobs: ["🦀", "🐚"] },
@@ -179,7 +180,9 @@ $('auto').onclick=()=>{
 
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname === "/api" && req.method === "POST") {
+    const path = new URL(req.url).pathname;
+    if (path === "/admin" || path === "/admin/" || path.startsWith("/admin/api/")) return handleAdmin(req, env);
+    if (path === "/api" && req.method === "POST") {
       if (!env.DB) return json({ error: "Chưa gắn D1 với tên biến DB." }, 500);
       return api(req, env.DB);
     }
