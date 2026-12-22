@@ -61,7 +61,7 @@ export async function handleAdmin(req,env){
  if(path==="/admin/api/me"&&req.method==="GET")return response({ok:true});
  if(path==="/admin/api/players"&&req.method==="GET"){
   const q=(url.searchParams.get("q")||"").trim().slice(0,40);
-  const result=q?await env.DB.prepare("SELECT name,level,gold,ver FROM players WHERE name LIKE ? ORDER BY name LIMIT 200").bind("%"+q.replace(/[%_]/g,"\\$&")+"%").all():await env.DB.prepare("SELECT name,level,gold,ver FROM players ORDER BY level DESC,gold DESC LIMIT 200").all();
+  const result=q?await env.DB.prepare("SELECT name,level,gold,ver FROM players WHERE instr(lower(name),lower(?))>0 ORDER BY name LIMIT 200").bind(q).all():await env.DB.prepare("SELECT name,level,gold,ver FROM players ORDER BY level DESC,gold DESC LIMIT 200").all();
   const players=result.results||[];return response({players,totalGold:players.reduce((n,p)=>n+Number(p.gold||0),0)});
  }
  if(path==="/admin/api/player"&&req.method==="PATCH"){
