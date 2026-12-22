@@ -1,4 +1,4 @@
-const page = String.raw\`<!doctype html>
+const page = String.raw`<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kani Admin</title><style>
 :root{color-scheme:dark;font:15px system-ui,sans-serif;background:#0b1720;color:#e8f1f5}*{box-sizing:border-box}
@@ -35,7 +35,7 @@ $('cancel').onclick=()=>{$('editor').classList.add('hidden');selected=null};
 $('save').onclick=async()=>{if(!selected)return;const level=Number($('level').value),gold=Number($('gold').value);if(!Number.isSafeInteger(level)||level<1||level>1000000||!Number.isSafeInteger(gold)||gold<0||gold>2000000000){$('editMsg').textContent='Level hoặc Gold không hợp lệ.';return}
 $('save').disabled=true;try{const d=await call('/player',{method:'PATCH',body:JSON.stringify({name:selected.name,level,gold,expectedVer:selected.ver})});$('editMsg').textContent='Đã lưu. Phiên bản mới: '+d.ver;$('editor').classList.add('hidden');selected=null;await load()}catch(e){$('editMsg').textContent=e.message}finally{$('save').disabled=false}};
 (async()=>{try{await call('/me');showApp()}catch(_){}})();
-</script></body></html>\`;
+</script></body></html>`;
 function response(data,status=200,headers={}){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...headers}})}
 async function sign(secret,value){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value));return [...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function token(secret){const payload=String(Date.now()+8*60*60*1000);return payload+"."+await sign(secret,payload)}
